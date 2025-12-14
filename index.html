@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stopwatch Web App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0f172a, #9ba8cc);
+      color: #e5e7eb;
+    }
+
+    .stopwatch-container {
+      background: rgba(2, 6, 23, 0.9);
+      padding: 40px;
+      border-radius: 20px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .time {
+      font-size: 48px;
+      margin: 25px 0;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 25px;
+    }
+
+    button {
+      flex: 1;
+      margin: 0 5px;
+      padding: 12px 0;
+      border: none;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .start {
+      background: #22c55e;
+      color: #022c22;
+    }
+
+    .pause {
+      background: #facc15;
+      color: #422006;
+    }
+
+    .reset {
+      background: #ef4444;
+      color: #450a0a;
+    }
+
+    .lap {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .laps {
+      max-height: 150px;
+      overflow-y: auto;
+      text-align: left;
+      padding-right: 5px;
+    }
+
+    .laps h3 {
+      margin-bottom: 10px;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .laps ul {
+      list-style: none;
+    }
+
+    .laps li {
+      background: #020617;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 400px) {
+      .stopwatch-container {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stopwatch-container">
+    <h1>Stopwatch</h1>
+    <div class="time" id="display">00:00:00</div>
+
+    <div class="buttons">
+      <button class="start" onclick="startStopwatch()">Start</button>
+      <button class="pause" onclick="pauseStopwatch()">Pause</button>
+    </div>
+
+    <div class="buttons">
+      <button class="lap" onclick="lapTime()">Lap</button>
+      <button class="reset" onclick="resetStopwatch()">Reset</button>
+    </div>
+
+    <div class="laps">
+      <h3>Lap Times</h3>
+      <ul id="lapsList"></ul>
+    </div>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let running = false;
+    let lapCount = 1;
+
+    function startStopwatch() {
+      if (!running) {
+        running = true;
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(updateTime, 10);
+      }
+    }
+
+    function pauseStopwatch() {
+      if (running) {
+        running = false;
+        clearInterval(timerInterval);
+      }
+    }
+
+    function resetStopwatch() {
+      running = false;
+      clearInterval(timerInterval);
+      elapsedTime = 0;
+      lapCount = 1;
+      document.getElementById('display').textContent = '00:00:00';
+      document.getElementById('lapsList').innerHTML = '';
+    }
+
+    function lapTime() {
+      if (running) {
+        const lapItem = document.createElement('li');
+        lapItem.innerHTML = `<span>Lap ${lapCount}</span><span>${formatTime(elapsedTime)}</span>`;
+        document.getElementById('lapsList').appendChild(lapItem);
+        lapCount++;
+      }
+    }
+
+    function updateTime() {
+      elapsedTime = Date.now() - startTime;
+      document.getElementById('display').textContent = formatTime(elapsedTime);
+    }
+
+    function formatTime(time) {
+      const milliseconds = Math.floor((time % 1000) / 10);
+      const seconds = Math.floor((time / 1000) % 60);
+      const minutes = Math.floor((time / (1000 * 60)) % 60);
+
+      return (
+        String(minutes).padStart(2, '0') + ':' +
+        String(seconds).padStart(2, '0') + ':' +
+        String(milliseconds).padStart(2, '0')
+      );
+    }
+  </script>
+
+</body>
+</html>
